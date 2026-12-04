@@ -726,6 +726,10 @@ BufferedPCMReader_read(pcmconverter_BufferedPCMReader *self, PyObject *args)
     } else if (pcm_frames <= 0) {
         PyErr_SetString(PyExc_ValueError, "PCM frames must be >= 1");
         return NULL;
+    } else if ((unsigned long long)pcm_frames * self->pcmreader->channels >
+               UINT_MAX / sizeof(int)) {
+        PyErr_SetString(PyExc_ValueError, "too many PCM frames");
+        return NULL;
     } else if (self->closed) {
         PyErr_SetString(PyExc_ValueError, "cannot read from closed stream");
         return NULL;
