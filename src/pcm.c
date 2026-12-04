@@ -819,6 +819,13 @@ FrameList_from_channels(PyObject *dummy, PyObject *args)
         return NULL;
     }
 
+    if ((unsigned long long)initial_frame->frames * (unsigned long long)list_len >
+        UINT_MAX / sizeof(int)) {
+        PyErr_SetString(PyExc_ValueError, "too many samples");
+        Py_DECREF(initial_frame_obj);
+        return NULL;
+    }
+
     /*create output FrameList from initial values*/
     output_frame = FrameList_create();
     output_frame->frames = initial_frame->frames;
@@ -1490,6 +1497,13 @@ FloatFrameList_from_channels(PyObject *dummy, PyObject *args)
     if (initial_frame->channels != 1) {
         PyErr_SetString(PyExc_ValueError,
                         "all channels must be 1 channel wide");
+        Py_DECREF(initial_frame_obj);
+        return NULL;
+    }
+
+    if ((unsigned long long)initial_frame->frames * (unsigned long long)list_len >
+        UINT_MAX / sizeof(double)) {
+        PyErr_SetString(PyExc_ValueError, "too many samples");
         Py_DECREF(initial_frame_obj);
         return NULL;
     }
